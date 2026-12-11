@@ -34,7 +34,7 @@
         </header>
         <ul class="zone__people list-unstyled" style="--rows: <%= [ (people.size / 2.0).ceil, 1 ].max %>">
           <% people.each do |employee, statuses| %>
-            <li class="zone__person">
+            <li class="zone__person <%= "zone__person--home" if working_from_home?(statuses) %>">
               <div class="zone__who">
                 <%= render "shared/avatar", employee: employee %>
                 <div class="zone__name"><%= employee.name %></div>
