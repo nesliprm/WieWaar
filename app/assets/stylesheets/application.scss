@@ -227,14 +227,20 @@ html {
   background: $white;
   box-shadow: 0 1px 3px rgba($kempen-navy, 0.06);
 
-  // Ticketdienst in the header, right after the logo.
-.duty-bar {
-  --zone-color: var(--ww-status-duty);
+// The group of blocks in the header (stoelmassage, Ticketdienst), just before the clock.
+.header-blocks {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;  // pushes the group to the right
+  margin-right: 1rem; // a little extra space before the clock
+}
+
+// One grey block in the header: icon tile + title (+ avatars)
+.header-block {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-left: auto; // pushes this block to the right, just before the clock
-  margin-right: 1rem; // a little extra space before the clock
   background: $kempen-bg;
   border-radius: 1rem;
   padding: 0.75rem 1.25rem 0.75rem 1rem;
@@ -244,6 +250,13 @@ html {
     font-weight: 700;
     font-size: 1.3rem;
   }
+}
+
+.header-block--massage { --zone-color: var(--ww-status-away); } // lilac tile
+
+// Ticketdienst: only what is specific to this block
+.duty-bar {
+  --zone-color: var(--ww-status-duty);
 
   &__people {
     display: flex;

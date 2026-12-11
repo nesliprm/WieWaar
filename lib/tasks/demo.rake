@@ -11,6 +11,7 @@
 # nil, nil = all day. Someone with two events at once gets a list of them.
 # A name in on_duty that matches nobody shows as "Onbekend" (like a typo).
 # Barry, Willem-Jan, Maarten and Joost never have Ticketdienst.
+# stoelmassage: true = Viv gives chair massages today (block in the header).
 
 namespace :demo do
   desc "Rebuild today's board with a demo scenario (SCENARIO=normaal|thuisdag|feestdag|kerstvakantie|klantendag)"
@@ -27,7 +28,8 @@ namespace :demo do
           "Joost"   => [ "vakantie",  nil, nil ],
           "Wouter"  => [ "ziek",      nil, nil ]
         },
-        on_duty: %w[Nesli Tobias]
+        on_duty: %w[Nesli Tobias],
+        stoelmassage: true
       },
 
       # most people at home: "Wie werkt vandaag" is full, home workers come last,
@@ -101,6 +103,7 @@ namespace :demo do
       # start with a clean day
       CalEvent.where(starts_at: today.all_day).destroy_all
       Ticketdienst.where(date: today).delete_all
+      Stoelmassage.where(date: today).delete_all
 
       scenario[:events].each do |employee_name, event_or_events|
         employee = Employee.find_by!(name: employee_name)
@@ -127,6 +130,10 @@ namespace :demo do
           employee: Employee.find_by(name: employee_name), # nil = unknown name
           google_event_id: "demo-ticketdienst-#{today}"
         )
+      end
+
+      if scenario[:stoelmassage]
+        Stoelmassage.create!(date: today, google_event_id: "demo-viv-#{today}")
       end
     end
 

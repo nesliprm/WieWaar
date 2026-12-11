@@ -4,23 +4,31 @@
 <div class="container-fluid px-4 py-4" data-controller="refresh">
   <% available = @ticketdienst.select { |t| available_for_duty?(t, @statuses) } %>
   <% content_for :header_summary do %>
-    <div class="duty-bar <%= "duty-bar--warning" if available.empty? %>">
-      <span class="zone__icon"><%= inline_svg_tag "icons/oncall.svg", aria_hidden: true %></span>
-      <span class="zone__title d-none d-md-inline">Ticketdienst</span>
-      <ul class="duty-bar__people list-unstyled">
-        <% available.each do |t| %>
-          <li title="<%= t.employee.name %>">
-            <%= render "shared/avatar", employee: t.employee %>
-            <span class="visually-hidden"><%= t.employee.name %></span>
-          </li>
-        <% end %>
-        <% if available.empty? %>
-          <li class="duty-bar__warning">Niemand beschikbaar</li>
-        <% end %>
-        <% @ticketdienst.reject(&:employee).each do |t| %>
-          <li class="duty-bar__warning" title="Onbekende naam in de Ticketdienst-agenda">Onbekend: <%= t.raw_name %></li>
-        <% end %>
-      </ul>
+    <div class="header-blocks">
+      <% if @stoelmassage %>
+        <div class="header-block header-block--massage">
+          <span class="zone__icon"><%= inline_svg_tag "icons/lotus.svg", aria_hidden: true %></span>
+          <span class="zone__title d-none d-md-inline">Viv stoelmassage</span>
+        </div>
+      <% end %>
+      <div class="header-block duty-bar <%= "duty-bar--warning" if available.empty? %>">
+        <span class="zone__icon"><%= inline_svg_tag "icons/oncall.svg", aria_hidden: true %></span>
+        <span class="zone__title d-none d-md-inline">Ticketdienst</span>
+        <ul class="duty-bar__people list-unstyled">
+          <% available.each do |t| %>
+            <li title="<%= t.employee.name %>">
+              <%= render "shared/avatar", employee: t.employee %>
+              <span class="visually-hidden"><%= t.employee.name %></span>
+            </li>
+          <% end %>
+          <% if available.empty? %>
+            <li class="duty-bar__warning">Niemand beschikbaar</li>
+          <% end %>
+          <% @ticketdienst.reject(&:employee).each do |t| %>
+            <li class="duty-bar__warning" title="Onbekende naam in de Ticketdienst-agenda">Onbekend: <%= t.raw_name %></li>
+          <% end %>
+        </ul>
+      </div>
     </div>
   <% end %>
   <div class="board-grid">
