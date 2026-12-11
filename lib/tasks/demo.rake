@@ -1,19 +1,19 @@
 # builds a demo day on the board, with times relative to NOW
 # to run:  bin/rails demo:day                         (scenario "normaal")
 #          SCENARIO=thuisdag bin/rails demo:day
-#          SCENARIO=vergaderdag bin/rails demo:day
+#          SCENARIO=feestdag bin/rails demo:day
 #          SCENARIO=kerstvakantie bin/rails demo:day
 #          SCENARIO=klantendag bin/rails demo:day
 # only works in development
 #
-# everyone NOT listed in a scenario has no event and shows as "Op kantoor".
+# everyone NOT listed in a scenario has no event and shows in "Wie werkt vandaag".
 # times are [status, from, to] in hours relative to the current hour;
 # nil, nil = all day. Someone with two events at once gets a list of them.
 # A name in on_duty that matches nobody shows as "Onbekend" (like a typo).
 # Barry, Willem-Jan, Maarten and Joost never have Ticketdienst.
 
 namespace :demo do
-  desc "Rebuild today's board with a demo scenario (SCENARIO=normaal|thuisdag|vergaderdag|kerstvakantie|klantendag)"
+  desc "Rebuild today's board with a demo scenario (SCENARIO=normaal|thuisdag|feestdag|kerstvakantie|klantendag)"
   task day: :environment do
     abort "Only for development!" unless Rails.env.development?
 
@@ -23,8 +23,6 @@ namespace :demo do
         events: {
           "James"   => [ "thuis",     nil, nil ],
           "Sam"     => [ "thuis",     nil, nil ],
-          "Arthur"  => [ "overleg",   0,   2 ],
-          "Barry"   => [ "overleg",   0,   2 ],
           "Maarten" => [ "bij_klant", -2,  3 ],
           "Joost"   => [ "vakantie",  nil, nil ],
           "Wouter"  => [ "ziek",      nil, nil ]
@@ -32,8 +30,8 @@ namespace :demo do
         on_duty: %w[Nesli Tobias]
       },
 
-      # most people at home: "Werkt thuis" gets long,
-      # both people on duty are home -> "Niemand beschikbaar" warning
+      # most people at home: "Wie werkt vandaag" is full, home workers come last,
+      # "Afwezig" is empty, and both people on duty are home -> "Niemand beschikbaar"
       "thuisdag" => {
         events: {
           "Arthur" => [ "thuis", nil, nil ],
@@ -48,22 +46,12 @@ namespace :demo do
         on_duty: %w[Tobias Sam]
       },
 
-      # big meeting: "In overleg" and "Op kantoor" both get long,
-      # plus client visits, a private appointment and someone sick
-      "vergaderdag" => {
-        events: {
-          "Arthur"     => [ "overleg",   0,  2 ],
-          "Barry"      => [ "overleg",   0,  2 ],
-          "James"      => [ "overleg",   0,  2 ],
-          "Nesli"      => [ "overleg",   0,  2 ],
-          "Sam"        => [ "overleg",   0,  2 ],
-          "Tobias"     => [ "overleg",   0,  2 ],
-          "Wouter"     => [ "overleg",   0,  2 ],
-          "Maarten"    => [ "bij_klant", -1, 4 ],
-          "Willem-Jan" => [ "bij_klant", -1, 4 ],
-          "Esther"     => [ "prive",     -1, 1 ],
-          "Joost"      => [ "ziek",      nil, nil ]
-        },
+      # public holiday: everyone is away. "Wie werkt vandaag" is empty
+      # ("Vandaag werkt niemand."), "Afwezig" has the longest possible list,
+      # and nobody on duty is available
+      "feestdag" => {
+        events: %w[Arthur Barry Esther James Joost Maarten Nesli Sam Tobias Willem-Jan Wouter]
+                  .to_h { |name| [ name, [ "vakantie", nil, nil ] ] },
         on_duty: %w[Nesli Tobias]
       },
 
@@ -84,8 +72,7 @@ namespace :demo do
       },
 
       # lots of people out and about: client visits and private appointments
-      # with different return times, and a meeting with colleagues at home
-      # (James and Sam show in "Werkt thuis" AND "In overleg").
+      # with different return times ("terug om …" in "Afwezig").
       # Wouter is on duty but works from home, so only Tobias is shown.
       "klantendag" => {
         events: {
@@ -94,9 +81,8 @@ namespace :demo do
           "Joost"      => [ "bij_klant", -2, 1 ],
           "Arthur"     => [ "prive",     0,  1 ],
           "Esther"     => [ "prive",     -1, 2 ],
-          "James"      => [ [ "thuis", nil, nil ], [ "overleg", 0, 1 ] ],
-          "Sam"        => [ [ "thuis", nil, nil ], [ "overleg", 0, 1 ] ],
-          "Barry"      => [ "overleg",   0,  1 ],
+          "James"      => [ "thuis",     nil, nil ],
+          "Sam"        => [ "thuis",     nil, nil ],
           "Wouter"     => [ "thuis",     nil, nil ]
         },
         on_duty: %w[Tobias Wouter]

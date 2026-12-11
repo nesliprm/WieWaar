@@ -32,7 +32,7 @@
           <h2 class="zone__title"><%= zone[:title] %></h2>
           <span class="zone__count"><%= people.size %></span>
         </header>
-        <ul class="zone__people list-unstyled">
+        <ul class="zone__people list-unstyled" style="--rows: <%= [ (people.size / 2.0).ceil, 1 ].max %>">
           <% people.each do |employee, statuses| %>
             <li class="zone__person">
               <div class="zone__who">
