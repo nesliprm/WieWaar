@@ -3,32 +3,27 @@
 <% end %>
 <div class="container-fluid px-4 py-4" data-controller="refresh">
   <% available = @ticketdienst.select { |t| available_for_duty?(t, @statuses) } %>
-  <div class="board-grid">
-    <section class="zone zone--ticketdienst">
-      <header class="zone__header">
-        <span class="zone__icon"><%= inline_svg_tag "icons/oncall.svg", aria_hidden: true %></span>
-        <h2 class="zone__title">Ticketdienst</h2>
-        <span class="zone__count"><%= available.size %></span>
-      </header>
-      <ul class="zone__people list-unstyled">
+  <% content_for :header_summary do %>
+    <div class="duty-bar <%= "duty-bar--warning" if available.empty? %>">
+      <span class="zone__icon"><%= inline_svg_tag "icons/oncall.svg", aria_hidden: true %></span>
+      <span class="zone__title d-none d-md-inline">Ticketdienst</span>
+      <ul class="duty-bar__people list-unstyled">
         <% available.each do |t| %>
-          <li class="zone__person">
-            <div class="zone__who">
-              <%= render "shared/avatar", employee: t.employee %>
-              <div class="zone__name"><%= t.employee.name %></div>
-            </div>
+          <li title="<%= t.employee.name %>">
+            <%= render "shared/avatar", employee: t.employee %>
+            <span class="visually-hidden"><%= t.employee.name %></span>
           </li>
         <% end %>
         <% if available.empty? %>
-          <li class="zone__person zone__person--warning">Niemand beschikbaar</li>
+          <li class="duty-bar__warning">Niemand beschikbaar</li>
         <% end %>
         <% @ticketdienst.reject(&:employee).each do |t| %>
-          <li class="zone__person zone__person--warning" title="Onbekende naam in de Ticketdienst-agenda">
-            Onbekend: <%= t.raw_name %>
-          </li>
+          <li class="duty-bar__warning" title="Onbekende naam in de Ticketdienst-agenda">Onbekend: <%= t.raw_name %></li>
         <% end %>
       </ul>
-    </section>
+    </div>
+  <% end %>
+  <div class="board-grid">
     <% BoardHelper::ZONES.each do |zone| %>
       <% people = people_in(zone, @statuses) %>
       <section class="zone zone--<%= zone[:key] %>">
@@ -45,9 +40,9 @@
                 <div class="zone__name"><%= employee.name %></div>
               </div>
               <% label = status_tag(statuses) || status_detail(zone_event(zone, @events[employee])) %>
-              <% if in_meeting_elsewhere?(zone, statuses) %>
-                <span class="zone__tag-icon" role="img" aria-label="In overleg" title="In overleg">
-                  <%= inline_svg_tag "icons/chat.svg", aria_hidden: true %>
+              <% if working_from_home?(statuses) %>
+                <span class="zone__tag-icon" role="img" aria-label="Werkt thuis" title="Werkt thuis">
+                  <%= inline_svg_tag "icons/home.svg", aria_hidden: true %>
                 </span>
               <% elsif label %>
                 <span class="zone__tag"><%= label %></span>
@@ -55,6 +50,9 @@
             </li>
           <% end %>
         </ul>
+        <% if people.empty? %>
+          <p class="zone__empty"><%= zone[:empty] %></p>
+        <% end %>
       </section>
     <% end %>
   </div>

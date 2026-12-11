@@ -1,11 +1,9 @@
 module BoardHelper
   ZONES = [
-    { key: "kantoor",   icon: "office",    title: "Op kantoor",     statuses: %w[kantoor] },
-    { key: "thuis",     icon: "home",      title: "Werkt thuis",    statuses: %w[thuis] },
-    { key: "overleg",   icon: "chat",      title: "In overleg",     statuses: %w[overleg] },
-    { key: "bij-klant", icon: "handshake", title: "Bij klant",      statuses: %w[bij_klant] },
-    { key: "prive",     icon: "clock",     title: "Privé afspraak", statuses: %w[prive] },
-    { key: "afwezig",   icon: "away",      title: "Afwezig",        statuses: %w[vakantie ziek afwezig] }
+    { key: "werkt",   icon: "office", title: "Wie werkt vandaag", statuses: %w[kantoor thuis],
+      empty: "Vandaag werkt niemand." },
+    { key: "afwezig", icon: "away",   title: "Afwezig",           statuses: %w[bij_klant prive vakantie ziek afwezig],
+      empty: "Vandaag is niemand afwezig." }
   ].freeze
 
   NOT_AVAILABLE_FOR_DUTY = %w[thuis vakantie ziek afwezig].freeze
@@ -15,9 +13,12 @@ module BoardHelper
       (statuses.fetch(ticketdienst.employee, []) & NOT_AVAILABLE_FOR_DUTY).empty?
   end
 
-  # People whose statuses match one of the zone's statuses (someone can be in two zones).
+  # People whose status matches one of the zone's statuses.
+  # People who work from home come last; both groups stay in alphabetical order.
   def people_in(zone, statuses)
-    statuses.select { |_employee, list| (list & zone[:statuses]).any? }
+    people = statuses.select { |_employee, list| (list & zone[:statuses]).any? }
+    at_office, at_home = people.partition { |_employee, list| !working_from_home?(list) }
+    at_office + at_home
   end
 
   # The event that explains why someone is in this zone (for "tot 17:00" etc.).
@@ -30,9 +31,9 @@ module BoardHelper
     "Vakantie" if statuses.include?("vakantie")
   end
 
-  # True when someone is in a meeting but shown in another zone (Op kantoor, Werkt thuis).
-  def in_meeting_elsewhere?(zone, statuses)
-    statuses.include?("overleg") && !zone[:statuses].include?("overleg")
+  # True when someone works from home today (house icon next to the name).
+  def working_from_home?(statuses)
+    statuses.include?("thuis")
   end
 
   def status_detail(event)
@@ -41,7 +42,6 @@ module BoardHelper
     time = localize(event.ends_at, format: "%H:%M")
     case event.status
     when "prive", "bij_klant" then "terug om #{time}"
-    when "overleg" then "tot #{time}"
     end
   end
 end

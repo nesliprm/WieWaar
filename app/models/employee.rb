@@ -10,15 +10,15 @@ class Employee < ApplicationRecord
   # Statuses that put someone in exactly one zone (first match wins).
   EXCLUSIVE_STATUSES = %w[afwezig ziek vakantie prive bij_klant].freeze
 
-  # Turns the events happening right now into the zones someone belongs to:
-  # one exclusive status, or a location (kantoor/thuis) plus "overleg" when in a meeting.
+  # Turns the events happening right now into one status per person:
+  # an exclusive status (afwezig, ziek, vakantie, prive, bij_klant) if there is one,
+  # otherwise thuis or kantoor. Meetings (overleg) are ignored.
   def self.statuses_for(events)
     current = events.map(&:status)
     exclusive = EXCLUSIVE_STATUSES.find { |status| current.include?(status) }
     return [ exclusive ] if exclusive
 
-    location = current.include?("thuis") ? "thuis" : "kantoor"
-    current.include?("overleg") ? [ location, "overleg" ] : [ location ]
+    current.include?("thuis") ? [ "thuis" ] : [ "kantoor" ]
   end
 
   def current_events_at(time = Time.current)
