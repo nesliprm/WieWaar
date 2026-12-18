@@ -1,12 +1,13 @@
 class CalendarSync < ApplicationRecord
-  belongs_to :employee, optional: true
+  enum :kind, {
+    niet_op_kantoor: "niet_op_kantoor",
+    vakanties: "vakanties",
+    thuiswerk: "thuiswerk",
+    ticketdienst: "ticketdienst"
+  }, validate: true
 
   validates :google_calendar_id, presence: true, uniqueness: true
+  validates :kind, uniqueness: true
 
-  scope :ticketdienst, -> { where(employee_id: nil) }
   scope :channel_expiring, -> { where(channel_expires_at: ..1.day.from_now) }
-
-  def ticketdienst?
-    employee_id.nil?
-  end
 end
