@@ -3,18 +3,16 @@
 #          SCENARIO=thuisdag bin/rails demo:day
 #          SCENARIO=feestdag bin/rails demo:day
 #          SCENARIO=kerstvakantie bin/rails demo:day
-#          SCENARIO=klantendag bin/rails demo:day
 # only works in development
 #
 # everyone NOT listed in a scenario has no event and shows in "Wie werkt vandaag".
 # times are [status, from, to] in hours relative to the current hour;
 # nil, nil = all day. Someone with two events at once gets a list of them.
 # A name in on_duty that matches nobody shows as "Onbekend" (like a typo).
-# Barry, Willem-Jan, Maarten and Joost never have Ticketdienst.
 # stoelmassage: true = Viv gives chair massages today (block in the header).
 
 namespace :demo do
-  desc "Rebuild today's board with a demo scenario (SCENARIO=normaal|thuisdag|feestdag|kerstvakantie|klantendag)"
+  desc "Rebuild today's board with a demo scenario (SCENARIO=normaal|thuisdag|feestdag|kerstvakantie)"
   task day: :environment do
     abort "Only for development!" unless Rails.env.development?
 
@@ -24,9 +22,8 @@ namespace :demo do
         events: {
           "James"   => [ "thuis",     nil, nil ],
           "Sam"     => [ "thuis",     nil, nil ],
-          "Maarten" => [ "bij_klant", -2,  3 ],
           "Joost"   => [ "vakantie",  nil, nil ],
-          "Wouter"  => [ "ziek",      nil, nil ]
+          "Wouter"  => [ "afwezig",   nil, nil ]
         },
         on_duty: %w[Nesli Tobias],
         stoelmassage: true
@@ -66,28 +63,10 @@ namespace :demo do
           "Esther"     => [ "vakantie", nil, nil ],
           "Joost"      => [ "vakantie", nil, nil ],
           "Willem-Jan" => [ "vakantie", nil, nil ],
-          "Maarten"    => [ "ziek",     nil, nil ],
-          "James"      => [ "thuis",    nil, nil ],
-          "Sam"        => [ "prive",    -1,  1 ]
+          "Maarten"    => [ "afwezig",  nil, nil ],
+          "James"      => [ "thuis",    nil, nil ]
         },
         on_duty: %w[Nesli Tobia]
-      },
-
-      # lots of people out and about: client visits and private appointments
-      # with different return times ("terug om …" in "Afwezig").
-      # Wouter is on duty but works from home, so only Tobias is shown.
-      "klantendag" => {
-        events: {
-          "Maarten"    => [ "bij_klant", -1, 2 ],
-          "Willem-Jan" => [ "bij_klant", 0,  4 ],
-          "Joost"      => [ "bij_klant", -2, 1 ],
-          "Arthur"     => [ "prive",     0,  1 ],
-          "Esther"     => [ "prive",     -1, 2 ],
-          "James"      => [ "thuis",     nil, nil ],
-          "Sam"        => [ "thuis",     nil, nil ],
-          "Wouter"     => [ "thuis",     nil, nil ]
-        },
-        on_duty: %w[Tobias Wouter]
       }
     }
 

@@ -6,12 +6,13 @@ class Employee < ApplicationRecord
   validates :email, presence: true, uniqueness: { case_sensitive: false }, format: { with: URI::MailTo::EMAIL_REGEXP }
   scope :active, -> { where(active: true) }
 
-  # Statuses that put someone in exactly one zone (first match wins).
-  EXCLUSIVE_STATUSES = %w[afwezig ziek vakantie prive bij_klant].freeze
+  # Statuses that put someone in "Afwezig" (first match wins, so a holiday
+  # keeps its "Vakantie" tag even when there is also a Niet op kantoor event).
+  EXCLUSIVE_STATUSES = %w[vakantie afwezig].freeze
 
   # Turns the events happening right now into one status per person:
-  # an exclusive status (afwezig, ziek, vakantie, prive, bij_klant) if there is one,
-  # otherwise thuis or kantoor. Meetings (overleg) are ignored.
+  # vakantie or afwezig if there is one, otherwise thuis,
+  # otherwise kantoor (no event = at the office).
   def self.statuses_for(events)
     current = events.map(&:status)
     exclusive = EXCLUSIVE_STATUSES.find { |status| current.include?(status) }

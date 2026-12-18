@@ -1,15 +1,10 @@
 class CalEvent < ApplicationRecord
   belongs_to :employee
 
-  enum :status, {
-    kantoor: "kantoor",
+    enum :status, {
     thuis: "thuis",
-    bij_klant: "bij_klant",
-    prive: "prive",
-    overleg: "overleg",
     afwezig: "afwezig",
-    vakantie: "vakantie",
-    ziek: "ziek"
+    vakantie: "vakantie"
   }, validate: true
 
   validates :google_event_id, presence: true
