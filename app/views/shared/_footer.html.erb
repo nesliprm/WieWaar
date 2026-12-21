@@ -1,5 +1,8 @@
 <footer class="border-top mt-5">
   <div class="container-fluid px-4 py-3 text-secondary small text-center">
     © <%= Time.current.year %> Kempen Automatisering · data uit Google Calendar
+    <% if (synced = last_synced_text) %>
+      · <%= synced %>
+    <% end %>
   </div>
 </footer>

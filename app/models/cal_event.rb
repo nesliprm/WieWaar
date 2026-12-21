@@ -1,7 +1,8 @@
 class CalEvent < ApplicationRecord
   belongs_to :employee
+  belongs_to :calendar_sync, optional: true # nil for demo and seed events
 
-    enum :status, {
+  enum :status, {
     thuis: "thuis",
     afwezig: "afwezig",
     vakantie: "vakantie"
@@ -12,6 +13,7 @@ class CalEvent < ApplicationRecord
   validate :ends_after_start
 
   scope :happening_at, ->(time) { where("starts_at <= ? AND ends_at > ?", time, time) }
+  scope :overlapping, ->(from, to) { where("starts_at < ? AND ends_at > ?", to, from) }
 
   private
 

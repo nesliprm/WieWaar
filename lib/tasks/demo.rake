@@ -5,9 +5,12 @@
 #          SCENARIO=kerstvakantie bin/rails demo:day
 #          SCENARIO=vandaag bin/rails demo:day
 #          SCENARIO=regels bin/rails demo:day
+#          SCENARIO=verjaardag DATE=2027-04-24 bin/rails demo:day   (then open /?dag=2027-04-24)
 # only works in development
 #
 # everyone NOT listed in a scenario has no event and shows in "Wie werkt vandaag".
+# DATE=yyyy-mm-dd fills another day instead of today. Times are then relative
+# to 09:00, the moment the board shows for another day.
 # times are [status, from, to] in hours relative to the current hour;
 # nil, nil = all day. Someone with two events at once gets a list of them.
 # A name in on_duty that matches nobody shows as "Onbekend" (like a typo).
@@ -18,7 +21,7 @@
 # each title turned into.
 
 namespace :demo do
-  desc "Rebuild today's board with a demo scenario (SCENARIO=normaal|thuisdag|feestdag|kerstvakantie|vandaag|regels)"
+  desc "Rebuild a day's board with a demo scenario (SCENARIO=normaal|thuisdag|feestdag|kerstvakantie|vandaag|regels|verjaardag, DATE=yyyy-mm-dd)"
   task day: :environment do
     abort "Only for development!" unless Rails.env.development?
 
@@ -106,6 +109,18 @@ namespace :demo do
           [ :vakanties,       "Viv Stoelmassage", -1, 2 ],      # stoelmassage block
           [ :ticketdienst,    "Willem-Jan + Maarten + Nesli" ]  # Stalwacht: first two only
         ]
+      },
+
+      # birthdays (best with DATE=2027-04-24: Nesli and Tobias's birthday).
+      # Nesli works from home (house + cake), Tobias is on holiday ("Vakantie" + cake),
+      # James is at the dentist (terug om ... , no cake).
+      "verjaardag" => {
+        events: {
+          "Nesli"  => [ "thuis",    nil, nil ],
+          "Tobias" => [ "vakantie", nil, nil ],
+          "James"  => [ "afwezig",  0,   2 ]
+        },
+        on_duty: %w[Sam Esther]
       }
     }
 
@@ -114,8 +129,12 @@ namespace :demo do
       abort "Unknown scenario '#{name}'. Choose from: #{scenarios.keys.join(', ')}"
     end
 
-    today = Time.zone.today
-    hour  = Time.current.beginning_of_hour
+    today = ENV["DATE"].present? ? Date.iso8601(ENV["DATE"]) : Time.zone.today
+    hour  = if today == Time.zone.today
+      Time.current.beginning_of_hour
+    else
+      today.in_time_zone.change(hour: BoardController::START_OF_DAY)
+    end
 
     ActiveRecord::Base.transaction do
       # start with a clean day
@@ -198,6 +217,6 @@ namespace :demo do
       end
     end
 
-    puts "Demo day ready: #{name}"
+    puts "Demo day ready: #{name} on #{today}#{" (open /?dag=#{today})" unless today == Time.zone.today}"
   end
 end

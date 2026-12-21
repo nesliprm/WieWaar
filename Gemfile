@@ -72,3 +72,7 @@ gem "bootstrap", "~> 5.3"
 gem "rails-i18n", "~> 8.1"
 
 gem "inline_svg", "~> 1.10"
+
+# Google Calendar sync (service account, read-only)
+gem "google-apis-calendar_v3"
+gem "googleauth"

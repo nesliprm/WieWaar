@@ -8,11 +8,14 @@
       </div>
     </div>
     <%= yield :header_summary %>
+    <% day = @date || Time.zone.today %>
     <div class="text-end">
-      <div class="board-header__clock"><%= l(Time.current, format: "%H:%M") %></div>
+      <div class="board-header__clock">
+        <%= day == Time.zone.today ? l(Time.current, format: "%H:%M") : (day == Time.zone.tomorrow ? "Morgen" : l(day, format: "%A").upcase_first) %>
+      </div>
       <div class="board-header__date">
-        <span class="d-none d-sm-inline"><%= l(Time.current.to_date, format: "%A %-d %B") %></span>
-        <span class="d-sm-none"><%= l(Time.current.to_date, format: "%a %-d %b") %></span>
+        <span class="d-none d-sm-inline"><%= l(day, format: "%A %-d %B") %></span>
+        <span class="d-sm-none"><%= l(day, format: "%a %-d %b") %></span>
       </div>
     </div>
   </div>

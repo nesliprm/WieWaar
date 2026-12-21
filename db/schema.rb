@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_154921) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_154616) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -24,6 +24,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_154921) do
     t.boolean "reachable", default: true, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "calendar_sync_id"
+    t.index ["calendar_sync_id"], name: "index_cal_events_on_calendar_sync_id"
     t.index ["employee_id", "google_event_id"], name: "index_cal_events_on_employee_id_and_google_event_id", unique: true
     t.index ["employee_id"], name: "index_cal_events_on_employee_id"
     t.index ["ends_at"], name: "index_cal_events_on_ends_at"
@@ -55,6 +57,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_154921) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "initials"
+    t.integer "birth_day"
+    t.integer "birth_month"
     t.index ["email"], name: "index_employees_on_email", unique: true
   end
 
@@ -77,6 +81,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_154921) do
     t.index ["employee_id"], name: "index_ticketdiensts_on_employee_id"
   end
 
+  add_foreign_key "cal_events", "calendar_syncs"
   add_foreign_key "cal_events", "employees"
   add_foreign_key "ticketdiensts", "employees"
 end

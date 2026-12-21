@@ -8,6 +8,20 @@ module BoardHelper
 
   NOT_AVAILABLE_FOR_DUTY = %w[thuis vakantie afwezig].freeze
 
+  # "vandaag", "morgen" or "op woensdag 24 december", for the zone titles.
+  def day_word(date)
+    return "vandaag" if date == Time.zone.today
+    return "morgen" if date == Time.zone.tomorrow
+
+    "op #{l(date, format: '%A %-d %B')}"
+  end
+
+  # Zone texts say "vandaag"; on another day they name that day.
+  def for_day(text, date)
+    word = day_word(date)
+    text.sub("vandaag", word).sub("Vandaag", word.upcase_first)
+  end
+
   def available_for_duty?(ticketdienst, statuses)
     ticketdienst.employee.present? &&
       (statuses.fetch(ticketdienst.employee, []) & NOT_AVAILABLE_FOR_DUTY).empty?

@@ -183,13 +183,25 @@ html {
 
 .zone__tag    { color: $kempen-muted; align-self: center; }
 
-// Small outline house icon next to the name for people who work from home
+// Right side of a row: the label or house icon, and the cake on someone's birthday
+.zone__extras {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: none;
+}
+
+// Small outline icons on the right: house (works from home) and cake (birthday)
 .zone__tag-icon {
   align-self: center;
   display: inline-flex;
   color: var(--ww-status-meeting);
   svg { width: 1.75rem; height: 1.75rem; }
 }
+
+// The cake's drawing reaches lower in its box than the house; lift it so both
+// bottoms line up (7.5% of the icon height, so it holds at every size).
+.zone__tag-icon--birthday svg { transform: translateY(-7.5%); }
 
 .zone__person--warning {
   background: rgba($kempen-orange, 0.12);
@@ -215,8 +227,7 @@ html {
   .avatar { width: 3.25rem; height: 3.25rem; font-size: 1.15rem; }
 
   // Line the label up under the name, not under the avatar
-  .zone__tag,
-  .zone__tag-icon { align-self: flex-start; margin-left: 3rem; }
+  .zone__extras { align-self: flex-start; margin-left: 3rem; }
 }
 
 .zone--werkt   { --zone-color: var(--ww-status-office); }

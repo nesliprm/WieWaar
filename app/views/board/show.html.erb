@@ -37,7 +37,7 @@
       <section class="zone zone--<%= zone[:key] %>">
         <header class="zone__header">
           <span class="zone__icon"><%= inline_svg_tag "icons/#{zone[:icon]}.svg", aria_hidden: true %></span>
-          <h2 class="zone__title"><%= zone[:title] %></h2>
+          <h2 class="zone__title"><%= for_day(zone[:title], @date) %></h2>
           <span class="zone__count"><%= people.size %></span>
         </header>
         <ul class="zone__people list-unstyled" style="--rows: <%= [ (people.size / 2.0).ceil, 1 ].max %>">
@@ -48,18 +48,28 @@
                 <div class="zone__name"><%= employee.name %></div>
               </div>
               <% label = status_tag(statuses, @events[employee]) %>
-              <% if working_from_home?(statuses) %>
-                <span class="zone__tag-icon" role="img" aria-label="Werkt thuis" title="Werkt thuis">
-                  <%= inline_svg_tag "icons/home.svg", aria_hidden: true %>
+              <% birthday = employee.birthday_on?(@date) %>
+              <% if working_from_home?(statuses) || label || birthday %>
+                <span class="zone__extras">
+                  <% if working_from_home?(statuses) %>
+                    <span class="zone__tag-icon" role="img" aria-label="Werkt thuis" title="Werkt thuis">
+                      <%= inline_svg_tag "icons/home.svg", aria_hidden: true %>
+                    </span>
+                  <% elsif label %>
+                    <span class="zone__tag"><%= label %></span>
+                  <% end %>
+                  <% if birthday %>
+                    <span class="zone__tag-icon zone__tag-icon--birthday" role="img" aria-label="Jarig" title="Jarig!">
+                      <%= inline_svg_tag "icons/cake.svg", aria_hidden: true %>
+                    </span>
+                  <% end %>
                 </span>
-              <% elsif label %>
-                <span class="zone__tag"><%= label %></span>
               <% end %>
             </li>
           <% end %>
         </ul>
         <% if people.empty? %>
-          <p class="zone__empty"><%= zone[:empty] %></p>
+          <p class="zone__empty"><%= for_day(zone[:empty], @date) %></p>
         <% end %>
       </section>
     <% end %>

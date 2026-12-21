@@ -1,4 +1,6 @@
 class CalendarSync < ApplicationRecord
+  has_many :cal_events, dependent: :delete_all
+
   enum :kind, {
     niet_op_kantoor: "niet_op_kantoor",
     vakanties: "vakanties",
