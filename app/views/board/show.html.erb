@@ -13,7 +13,7 @@
       <% end %>
       <div class="header-block duty-bar <%= "duty-bar--warning" if available.empty? %>">
         <span class="zone__icon"><%= inline_svg_tag "icons/oncall.svg", aria_hidden: true %></span>
-        <span class="zone__title d-none d-md-inline">Ticketdienst</span>
+        <span class="zone__title d-none d-md-inline">Stalwacht</span>
         <ul class="duty-bar__people list-unstyled">
           <% available.each do |t| %>
             <li title="<%= t.employee.name %>">

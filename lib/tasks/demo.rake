@@ -3,6 +3,7 @@
 #          SCENARIO=thuisdag bin/rails demo:day
 #          SCENARIO=feestdag bin/rails demo:day
 #          SCENARIO=kerstvakantie bin/rails demo:day
+#          SCENARIO=vandaag bin/rails demo:day
 # only works in development
 #
 # everyone NOT listed in a scenario has no event and shows in "Wie werkt vandaag".
@@ -12,7 +13,7 @@
 # stoelmassage: true = Viv gives chair massages today (block in the header).
 
 namespace :demo do
-  desc "Rebuild today's board with a demo scenario (SCENARIO=normaal|thuisdag|feestdag|kerstvakantie)"
+  desc "Rebuild today's board with a demo scenario (SCENARIO=normaal|thuisdag|feestdag|kerstvakantie|vandaag)"
   task day: :environment do
     abort "Only for development!" unless Rails.env.development?
 
@@ -67,6 +68,18 @@ namespace :demo do
           "James"      => [ "thuis",    nil, nil ]
         },
         on_duty: %w[Nesli Tobia]
+      },
+
+      # today's real roster (21-12-2026): Joost, Wouter and Barry are away,
+      # the other 8 work. Wouter is on Ticketdienst but away, so only James is available.
+      # No stoelmassage.
+      "vandaag" => {
+        events: {
+          "Joost"  => [ "afwezig", nil, nil ],
+          "Wouter" => [ "afwezig", nil, nil ],
+          "Barry"  => [ "afwezig", nil, nil ]
+        },
+        on_duty: %w[James Wouter]
       }
     }
 
