@@ -21,9 +21,16 @@ module BoardHelper
     at_office + at_home
   end
 
-  # Short label shown next to the name.
-  def status_tag(statuses)
-    "Vakantie" if statuses.include?("vakantie")
+  # Short label shown next to the name: "Vakantie", or "terug om 11:30" during
+  # a timed appointment (an all-day afwezig event means no return time today).
+  def status_tag(statuses, events = [])
+    return "Vakantie" if statuses.include?("vakantie")
+    return unless statuses.include?("afwezig")
+
+    away = events.select(&:afwezig?)
+    return if away.empty? || away.any?(&:all_day?)
+
+    "terug om #{l(away.map(&:ends_at).max, format: '%H:%M')}"
   end
 
   # True when someone works from home today (house icon next to the name).

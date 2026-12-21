@@ -9,7 +9,7 @@ class EmployeeTest < ActiveSupport::TestCase
     assert_equal [ "kantoor" ], Employee.statuses_for([])
   end
 
-  test "a thuiswerk event means working from home" do
+  test "a werkt thuis event means working from home" do
     assert_equal [ "thuis" ], Employee.statuses_for(events("thuis"))
   end
 

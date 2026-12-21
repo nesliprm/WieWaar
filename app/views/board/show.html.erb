@@ -47,7 +47,7 @@
                 <%= render "shared/avatar", employee: employee %>
                 <div class="zone__name"><%= employee.name %></div>
               </div>
-              <% label = status_tag(statuses) %>
+              <% label = status_tag(statuses, @events[employee]) %>
               <% if working_from_home?(statuses) %>
                 <span class="zone__tag-icon" role="img" aria-label="Werkt thuis" title="Werkt thuis">
                   <%= inline_svg_tag "icons/home.svg", aria_hidden: true %>

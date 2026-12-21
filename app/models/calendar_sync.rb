@@ -2,7 +2,6 @@ class CalendarSync < ApplicationRecord
   enum :kind, {
     niet_op_kantoor: "niet_op_kantoor",
     vakanties: "vakanties",
-    thuiswerk: "thuiswerk",
     ticketdienst: "ticketdienst"
   }, validate: true
 
